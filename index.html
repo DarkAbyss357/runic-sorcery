@@ -1,0 +1,151 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="theme-color" content="#161b25" />
+  <title>Runic Array Workshop</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand-mark" aria-hidden="true">ᛟ</div>
+    <div class="brand-copy">
+      <div class="eyebrow">A spellcraft workbench</div>
+      <h1>Runic Array Workshop</h1>
+    </div>
+    <div class="top-actions">
+      <span class="save-status" id="saveStatus">Saved in this browser</span>
+      <button class="button button-quiet" id="importOpenButton" type="button">Import</button>
+      <button class="button button-quiet" id="exportButton" type="button">Export array</button>
+      <button class="button button-primary" id="addCircleButton" type="button">Add circle</button>
+    </div>
+  </header>
+
+  <main class="layout">
+    <aside class="sidebar left-sidebar">
+      <section class="panel intro-panel">
+        <h2>How arrays work</h2>
+        <p>Build an array from linked circles. Each source provides 100 Obels per casting. Route affinity separately to runes that require it.</p>
+      </section>
+
+      <section class="panel palette-panel">
+        <h2>Add a rune</h2>
+
+        <label class="field-label" for="activeCircle">Place in circle</label>
+        <select id="activeCircle" class="select-control"></select>
+
+        <div class="rune-section-title">Power source <small>at the center</small></div>
+        <div class="add-row">
+          <select id="sourceSelect" class="select-control" aria-label="Power source"></select>
+          <button id="addSourceButton" class="button button-small" type="button">Place</button>
+        </div>
+
+        <div class="rune-section-title">Logic <small>on the logic ring</small></div>
+        <div class="add-row">
+          <select id="logicSelect" class="select-control" aria-label="Logic rune"></select>
+          <button id="addLogicButton" class="button button-small" type="button">Place</button>
+        </div>
+
+        <div class="rune-section-title">Conditions <small>on the effect ring</small></div>
+        <div class="add-row">
+          <select id="conditionSelect" class="select-control" aria-label="Condition rune"></select>
+          <button id="addConditionButton" class="button button-small" type="button">Place</button>
+        </div>
+
+        <div class="rune-section-title">Keys <small>on the effect ring</small></div>
+        <div class="add-row">
+          <select id="keySelect" class="select-control" aria-label="Key rune"></select>
+          <button id="addKeyButton" class="button button-small" type="button">Place</button>
+        </div>
+
+        <div class="divider"></div>
+        <div class="rune-section-title">Link two runes</div>
+        <p class="helper-text">Use Power from source to Key. Use Signal from Key to logic to Condition, then put logic between Conditions.</p>
+        <select id="linkType" class="select-control link-select" aria-label="Link type">
+          <option value="signal">Signal: into or out of logic</option>
+          <option value="affinity">Affinity: routed quality</option>
+          <option value="power">Power: supply or share Obels</option>
+        </select>
+        <button id="connectButton" class="button button-connect" type="button">Connect selected</button>
+        <button id="disconnectButton" class="button button-quiet button-full" type="button">Disconnect selected pair</button>
+        <button id="deleteSelectedButton" class="button button-danger-quiet" type="button">Remove selected rune</button>
+        <div class="selection-note" id="selectionNote">No runes selected</div>
+      </section>
+
+      <section class="panel link-legend">
+        <h2>Link key</h2>
+        <div class="legend-row"><span class="legend-line signal-line"></span><span><b>Signal</b><small>Logic inputs and outputs</small></span></div>
+        <div class="legend-row"><span class="legend-line affinity-line"></span><span><b>Affinity</b><small>Routes a source quality to a rune</small></span></div>
+        <div class="legend-row"><span class="legend-line power-line"></span><span><b>Power</b><small>Supplies a Key or pools Obels between sources</small></span></div>
+      </section>
+    </aside>
+
+    <section class="workbench">
+      <div class="workbench-toolbar">
+        <h2>Your array</h2>
+        <div class="toolbar-hint"><span class="hint-dot"></span>Click a rune to select it, then click a second rune to make a pair.</div>
+      </div>
+      <div class="canvas-frame">
+        <div class="canvas-scroll" id="canvasScroll">
+          <svg id="board" class="board" role="img" aria-label="Runic array design surface"></svg>
+        </div>
+      </div>
+      <div class="canvas-footer">
+        <span><b>Geometry matters.</b> Source, logic, and effect runes occupy separate rings.</span>
+      </div>
+    </section>
+
+    <aside class="sidebar right-sidebar">
+      <section class="panel analyzer-panel">
+        <div class="panel-heading analyzer-heading">
+          <h2>Array analyzer</h2>
+          <span class="status-chip" id="validityChip">Draft</span>
+        </div>
+        <div class="analyzer-summary" id="analyzerSummary"></div>
+        <div class="check-list" id="checkList"></div>
+      </section>
+
+      <section class="panel inspector-panel">
+        <h2 id="inspectorTitle">Select a rune</h2>
+        <div id="inspectorBody" class="inspector-body"><p class="muted">Rune settings appear here when you select one.</p></div>
+      </section>
+
+      <section class="panel model-panel">
+        <h2>Working rules</h2>
+        <ul>
+          <li>Each source provides 100 Obels. Linked sources pool their energy.</li>
+          <li>Keys and Conditions cost their base Obels times size squared. Logic costs are fixed.</li>
+          <li>Keys share two-thirds of the remaining Obels. Conditions share the other third.</li>
+          <li>Each effect's strength is its assigned Obels times its size.</li>
+        </ul>
+        <button id="resetButton" class="button button-quiet button-full" type="button">Reset workshop</button>
+      </section>
+    </aside>
+  </main>
+
+  <dialog id="importDialog" class="import-dialog">
+    <form method="dialog" id="importForm">
+      <h2>Import an array</h2>
+      <p>Paste the JSON from an exported array.</p>
+      <textarea id="importText" placeholder='{ "circles": [ … ], "links": [ … ] }' aria-label="Array JSON"></textarea>
+      <div class="dialog-actions">
+        <button class="button button-quiet" value="cancel">Cancel</button>
+        <button class="button button-primary" id="importButton" value="import">Import array</button>
+      </div>
+    </form>
+  </dialog>
+  <dialog id="resetDialog" class="import-dialog">
+    <form method="dialog">
+      <h2>Reset the workshop?</h2>
+      <p>This clears every circle, rune and link, and removes the saved array from this browser.</p>
+      <div class="dialog-actions">
+        <button class="button button-quiet" value="cancel">Keep my array</button>
+        <button class="button button-primary" id="confirmResetButton" value="reset">Reset workshop</button>
+      </div>
+    </form>
+  </dialog>
+  <input id="fileInput" type="file" accept="application/json,.json" hidden />
+</body>
+</html>
