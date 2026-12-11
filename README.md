@@ -1,5 +1,7 @@
 # Runic Array Workshop
 
+## [Launch Runic Sorcery](https://darkabyss357.github.io/runic-sorcery/)
+
 Open `index.html` in a browser with `styles.css` and `app.js` in the same folder.
 
 The effect ring holds **Keys**, which define what a spell acts with, and **Conditions**, which define what happens to the payload. Choose a Key such as Fire, Light, Sound, or Water and combine it with Conditions such as Shape and Propel.
